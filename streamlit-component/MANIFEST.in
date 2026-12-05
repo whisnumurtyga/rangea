@@ -1,0 +1,2 @@
+recursive-include aurum_desk_component/frontend/build *
+include pyproject.toml

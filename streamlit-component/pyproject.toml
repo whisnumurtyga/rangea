@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aurum-desk-component"
+version = "0.0.1"
+description = "Interactive chart component for Trade Mastery"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["streamlit >= 1.57"]
+
+[tool.setuptools.packages.find]
+include = ["aurum_desk_component*"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+aurum_desk_component = ["frontend/build/**/*", "pyproject.toml"]

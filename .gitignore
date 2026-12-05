@@ -1,0 +1,12 @@
+.local/
+.venv/
+.env
+data/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+*.egg-info/
+.streamlit/secrets.toml
+/streamlit-component/build/
