@@ -163,7 +163,7 @@ export function App() {
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `trade-mastery-${workspace.name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 80)}.json`;
+    link.download = `rangea-${workspace.name.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 80)}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -174,7 +174,7 @@ export function App() {
       const backup = JSON.parse(await file.text());
       const source = backup?.workspace;
       if (backup?.version !== 1 || typeof source?.name !== 'string' || !Array.isArray(source.mappings)) {
-        throw new Error('Pilih file cadangan workspace Trade Mastery.');
+        throw new Error('Pilih file cadangan workspace Rangea.');
       }
       const name = store.workspaces.some(item => item.name === source.name)
         ? `${source.name.slice(0, 90)} · impor` : source.name;
@@ -225,7 +225,7 @@ export function App() {
   }
 
   if (!workspace) return <main className="boot">
-    <div className="brand-mark"><Activity size={22} /></div><h1>Trade Mastery</h1>
+    <div className="brand-mark"><Activity size={22} /></div><h1>Rangea</h1>
     <p>{store.error || 'Membuka workspace…'}</p>
     {store.error && <button className="primary" onClick={store.retry}>Coba lagi</button>}
   </main>;
@@ -288,7 +288,7 @@ export function App() {
 
   return <div className="app">
     <header className="masthead">
-      <div className="brand"><div className="brand-mark"><Activity size={20} strokeWidth={2.2} /></div><span>Trade<span className="brand-accent"> Mastery</span></span></div>
+      <div className="brand"><div className="brand-mark"><Activity size={20} strokeWidth={2.2} /></div><span>Rangea</span></div>
       <span className="header-separator" />
       <button className="workspace-picker" title="Kelola workspace" onClick={() => changeTab('workspaces')}><FolderOpen size={16} /><span>{workspace.name}</span><ChevronsUpDown size={13} /></button>
       <div className="header-right">

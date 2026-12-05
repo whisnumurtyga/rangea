@@ -80,7 +80,7 @@ def fetch_archive(month):
     for attempt in range(3):
         delay = 2 ** (attempt + 1)
         try:
-            req = Request(archive_url(month), headers={"User-Agent": "TradeMastery/0.1 (personal history)"})
+            req = Request(archive_url(month), headers={"User-Agent": "Rangea/0.1 (personal history)"})
             with urlopen(req, timeout=15) as response:
                 payload = response.read(2_000_001)
                 if len(payload) > 2_000_000:

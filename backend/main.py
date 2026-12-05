@@ -247,5 +247,5 @@ def live_tick(tick: Tick, authorization: str = Header(default="")):
         return {"triggered": evaluate(cx, tick.timestamp, tick.price)}
 
 
-app = FastAPI(title="Trade Mastery", lifespan=lifespan)
+app = FastAPI(title="Rangea", lifespan=lifespan)
 app.include_router(router, prefix="/api")

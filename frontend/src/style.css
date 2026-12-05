@@ -31,7 +31,6 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .masthead { padding: 0 21px 0 19px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 720; letter-spacing: -.65px; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #d3bcff; background: #332449; border: 1px solid #4b3565; }
-.brand-accent { color: #bba7d9; font-weight: 560; }
 .header-separator { width: 1px; height: 23px; background: var(--border); flex: 0 0 1px; }
 .workspace-picker, .save-status { border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px; font-size: 12px; }
 .workspace-picker span { color: #d9d8e4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -17379,16 +17379,19 @@ var Ja = {
 	short: "Posisi short"
 };
 async function Qa(e, t = "GET", n) {
-	let r = n instanceof File, i = await fetch("/api" + e, {
+	let r = n instanceof File, i = window.location.hostname.endsWith(".streamlit.app") || window.location.pathname.startsWith("/~/+/") ? "/~/+" : "", a = await fetch(`${i}/api${e}`, {
 		method: t,
 		body: r ? n : n === void 0 ? void 0 : JSON.stringify(n),
 		headers: r ? { "Content-Type": "text/csv" } : n === void 0 ? void 0 : { "Content-Type": "application/json" }
 	});
-	if (!i.ok) {
-		let e = `Server mengembalikan HTTP ${i.status}.`, t = (await i.json().catch(() => ({}))).detail;
-		throw typeof t == "string" ? e = t : Array.isArray(t) && (e = t[0]?.msg ?? e), Error(e);
+	if (a.status !== 204) {
+		if (!a.headers.get("content-type")?.includes("application/json")) throw Error(`Server Rangea tidak mengirim data JSON (HTTP ${a.status}).`);
+		if (!a.ok) {
+			let e = `Server mengembalikan HTTP ${a.status}.`, t = (await a.json().catch(() => ({}))).detail;
+			throw typeof t == "string" ? e = t : Array.isArray(t) && (e = t[0]?.msg ?? e), Error(e);
+		}
+		return a.json();
 	}
-	return i.status === 204 ? void 0 : i.json();
 }
 function $a(e = "Mapping utama") {
 	return {
@@ -19028,13 +19031,13 @@ function Do() {
 			version: 1,
 			workspace: e
 		}, null, 2)], { type: "application/json" }), n = URL.createObjectURL(t), r = document.createElement("a");
-		r.href = n, r.download = `trade-mastery-${e.name.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 80)}.json`, r.click(), setTimeout(() => URL.revokeObjectURL(n), 1e3);
+		r.href = n, r.download = `rangea-${e.name.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 80)}.json`, r.click(), setTimeout(() => URL.revokeObjectURL(n), 1e3);
 	}
 	function ze(t) {
 		Le(async () => {
 			if (t.size > 8e6) throw Error("Ukuran cadangan workspace maksimal 8 MB.");
 			let n = JSON.parse(await t.text()), r = n?.workspace;
-			if (n?.version !== 1 || typeof r?.name != "string" || !Array.isArray(r.mappings)) throw Error("Pilih file cadangan workspace Trade Mastery.");
+			if (n?.version !== 1 || typeof r?.name != "string" || !Array.isArray(r.mappings)) throw Error("Pilih file cadangan workspace Rangea.");
 			let i = e.workspaces.some((e) => e.name === r.name) ? `${r.name.slice(0, 90)} · impor` : r.name;
 			await e.create({
 				...r,
@@ -19084,7 +19087,7 @@ function Do() {
 				className: "brand-mark",
 				children: /* @__PURE__ */ (0, V.jsx)(h, { size: 22 })
 			}),
-			/* @__PURE__ */ (0, V.jsx)("h1", { children: "Trade Mastery" }),
+			/* @__PURE__ */ (0, V.jsx)("h1", { children: "Rangea" }),
 			/* @__PURE__ */ (0, V.jsx)("p", { children: e.error || "Membuka workspace…" }),
 			e.error && /* @__PURE__ */ (0, V.jsx)("button", {
 				className: "primary",
@@ -19250,10 +19253,7 @@ function Do() {
 								size: 20,
 								strokeWidth: 2.2
 							})
-						}), /* @__PURE__ */ (0, V.jsxs)("span", { children: ["Trade", /* @__PURE__ */ (0, V.jsx)("span", {
-							className: "brand-accent",
-							children: " Mastery"
-						})] })]
+						}), /* @__PURE__ */ (0, V.jsx)("span", { children: "Rangea" })]
 					}),
 					/* @__PURE__ */ (0, V.jsx)("span", { className: "header-separator" }),
 					/* @__PURE__ */ (0, V.jsxs)("button", {

@@ -1,4 +1,4 @@
-# Trade Mastery
+# Rangea
 
 Aplikasi chart Streamlit untuk XAUUSD. Demo terbuka saat pertama kali dijalankan dan ditandai sebagai data sintetis. Data yang diunduh, impor CSV, workspace, mapping, template gaya, dan alert disimpan di SQLite.
 
@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
 
-Buka [Trade Mastery di port 8501](http://localhost:8501). Streamlit menjalankan komponen chart dan API di proses yang sama. Aset chart sudah ikut dalam paket, jadi menjalankan atau menerbitkan aplikasi tidak memerlukan Node.js. Di macOS/Linux, gunakan `.venv/bin/python`.
+Buka [Rangea di port 8501](http://localhost:8501). Streamlit menjalankan komponen chart dan API di proses yang sama. Aset chart sudah ikut dalam paket, jadi menjalankan atau menerbitkan aplikasi tidak memerlukan Node.js. Di macOS/Linux, gunakan `.venv/bin/python`.
 
 Pada mesin verifikasi ini, Python portabel sudah memiliki dependensi proyek. Jalankan `& '.local/python/python.exe' -m streamlit run streamlit_app.py` dari root proyek.
 
@@ -44,7 +44,7 @@ npm.cmd ci
 npm.cmd run dev -- --strictPort
 ```
 
-Buka [Trade Mastery di Vite](http://127.0.0.1:5173). Vite meneruskan permintaan `/api` ke FastAPI di port 8000. Untuk memperbarui aset yang akan dipakai Streamlit, jalankan `npm run build:streamlit` dari `frontend`, lalu instal ulang paket `streamlit-component` dengan `python -m pip install --force-reinstall --no-deps ./streamlit-component` dari root proyek. Dokumentasi API mode pengembangan tersedia di [Swagger UI](http://127.0.0.1:8000/docs).
+Buka [Rangea di Vite](http://127.0.0.1:5173). Vite meneruskan permintaan `/api` ke FastAPI di port 8000. Untuk memperbarui aset yang akan dipakai Streamlit, jalankan `npm run build:streamlit` dari `frontend`, lalu instal ulang paket `streamlit-component` dengan `python -m pip install --force-reinstall --no-deps ./streamlit-component` dari root proyek. Dokumentasi API mode pengembangan tersedia di [Swagger UI](http://127.0.0.1:8000/docs).
 
 Di macOS/Linux, gunakan `.venv/bin/python` dan `npm`. Pada mesin ini, runtime portabel dan dependensi sudah disiapkan. Jika Python dan Node.js belum ada di `PATH`, mulai backend dari root proyek dengan `& '.local/python/python.exe' -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`. Mulai frontend dari root proyek di terminal kedua dengan perintah berikut.
 
@@ -77,7 +77,7 @@ Opsional, salin `.env.example` ke `.env`. Lokasi SQLite default adalah `data/tra
 
 Buat alert pada tab **Alert**. Jika objek garis horizontal atau sinar horizontal dipilih, level awal formulir mengikuti objek tersebut. Kondisi yang tersedia adalah melintas naik, melintas turun, dan sentuh. Sentuh mencakup harga pada level atau dua tick berurutan yang mengapit level. Alert berulang aktif kembali saat harga meninggalkan kondisi pemicu. Riwayat disimpan dan notifikasi muncul dalam aplikasi saat tab terbuka.
 
-Trade Mastery belum memiliki konektor JForex/FIX yang siap pakai. Untuk memasang bridge yang mengambil tick XAUUSD BID dari sumber Dukascopy, isi `TRADE_LIVE_TOKEN` dan kirim `POST /api/live/ticks` dengan header `Authorization: Bearer <token>` serta JSON `{"timestamp": <epoch_utc_dalam_detik>, "price": <harga_bid>}`. Saat backend dan bridge tetap berjalan, evaluasi tetap berjalan walaupun tab ditutup. Tick lama, duplikat, atau tidak urut dilewati atau ditolak. Tick pertama setelah jeda membentuk baseline baru. Unduhan, Demo, dan CSV tidak masuk evaluator. Feed ini menggerakkan alert. Chart mengambil candle dari sumber historis yang dipilih.
+Rangea belum memiliki konektor JForex/FIX yang siap pakai. Untuk memasang bridge yang mengambil tick XAUUSD BID dari sumber Dukascopy, isi `TRADE_LIVE_TOKEN` dan kirim `POST /api/live/ticks` dengan header `Authorization: Bearer <token>` serta JSON `{"timestamp": <epoch_utc_dalam_detik>, "price": <harga_bid>}`. Saat backend dan bridge tetap berjalan, evaluasi tetap berjalan walaupun tab ditutup. Tick lama, duplikat, atau tidak urut dilewati atau ditolak. Tick pertama setelah jeda membentuk baseline baru. Unduhan, Demo, dan CSV tidak masuk evaluator. Feed ini menggerakkan alert. Chart mengambil candle dari sumber historis yang dipilih.
 
 Isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` hanya jika Anda ingin backend meneruskan event baru melalui Telegram. Status pengiriman disimpan pada log API. Pengujian lokal dilakukan tanpa mengirim pesan eksternal.
 

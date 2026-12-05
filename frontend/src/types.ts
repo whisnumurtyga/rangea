@@ -33,10 +33,17 @@ export type AlertData = { alerts: Alert[]; events: AlertEvent[]; live: Live };
 
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const raw = body instanceof File;
-  const response = await fetch('/api' + path, {
+  // Community Cloud serves the app backend under this proxy prefix.
+  const prefix = window.location.hostname.endsWith('.streamlit.app') || window.location.pathname.startsWith('/~/+/')
+    ? '/~/+' : '';
+  const response = await fetch(`${prefix}/api${path}`, {
     method, body: raw ? body : body === undefined ? undefined : JSON.stringify(body),
     headers: raw ? { 'Content-Type': 'text/csv' } : body === undefined ? undefined : { 'Content-Type': 'application/json' },
   });
+  if (response.status === 204) return undefined as T;
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`Server Rangea tidak mengirim data JSON (HTTP ${response.status}).`);
+  }
   if (!response.ok) {
     let message = `Server mengembalikan HTTP ${response.status}.`;
     const detail = (await response.json().catch(() => ({}))).detail;
@@ -44,7 +51,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     else if (Array.isArray(detail)) message = detail[0]?.msg ?? message;
     throw new Error(message);
   }
-  return response.status === 204 ? undefined as T : response.json();
+  return response.json();
 }
 
 export function newMapping(name = 'Mapping utama'): Mapping {
