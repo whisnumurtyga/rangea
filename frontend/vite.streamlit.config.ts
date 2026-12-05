@@ -10,7 +10,7 @@ export default defineConfig({
     lib: {
       entry: './src/streamlit.tsx',
       formats: ['es'],
-      fileName: 'index-[hash]',
+      fileName: () => 'rangea.js',
       cssFileName: 'aurum',
     },
   },

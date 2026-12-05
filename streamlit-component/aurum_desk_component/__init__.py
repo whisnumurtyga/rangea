@@ -2,7 +2,7 @@ import streamlit as st
 
 _mount = st.components.v2.component(
     "aurum-desk-component.aurum_desk_component",
-    js="index-*.js",
+    js="rangea.js",
     css="aurum.css",
     html='<div class="aurum-streamlit"></div>',
 )

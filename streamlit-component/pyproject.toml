@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aurum-desk-component"
-version = "0.0.2"
+version = "0.0.3"
 description = "Interactive chart component for Rangea"
 readme = "README.md"
 requires-python = ">=3.10"
