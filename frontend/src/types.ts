@@ -26,7 +26,7 @@ export type Workspace = { id: string; name: string; symbol: 'XAUUSD'; frame: Fra
 export type Template = { id: string; name: string; style: Style };
 export type Live = { state: 'unconfigured' | 'waiting' | 'stale' | 'active'; last_tick: number | null };
 export type Download = { start: number; end: number; cursor: number; message: string; updated: number; state: 'running' | 'paused' | 'done'; retry_at: number | null };
-export type Status = { download: Download | null; live: Live };
+export type Status = { download: Download | null; live: Live; history?: { last: number | null; revision: number | null; issue: string | null } };
 export type Alert = { id: string; label: string; level: number; condition: 'up' | 'down' | 'touch'; repeat: boolean; state: 'active' | 'triggered' | 'inactive' };
 export type AlertEvent = { id: number; label: string; price: number; tick: number; telegram: string };
 export type AlertData = { alerts: Alert[]; events: AlertEvent[]; live: Live };
@@ -61,7 +61,7 @@ export function newMapping(name = 'Mapping utama'): Mapping {
 export function newWorkspace(name: string): Workspace {
   const mapping = newMapping();
   return { id: crypto.randomUUID(), name, symbol: 'XAUUSD', frame: '1h',
-    settings: { source: 'demo', normalize: true, zone: 'Asia/Jakarta', grid: true },
+    settings: { source: 'dukascopy', normalize: true, zone: 'Asia/Jakarta', grid: true },
     mappings: [mapping], activeMapping: mapping.id, view: {} };
 }
 

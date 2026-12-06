@@ -236,6 +236,7 @@ export function App() {
   const delta = last && previous ? last.close - previous.close : undefined;
   const positive = delta === undefined || delta >= 0;
   const job = network.status?.download;
+  const historyIssue = network.status?.history?.issue;
   const activeDrawings = !clean && !mapping?.hidden ? mapping?.drawings ?? [] : [];
   const saveText = store.error ? 'Gagal menyimpan' : store.saving ? 'Menyimpan…' : 'Tersimpan';
   const timezone = { 'Asia/Jakarta': 'WIB', 'America/New_York': 'New York', UTC: 'UTC' }[settings.zone];
@@ -339,7 +340,8 @@ export function App() {
             selected={selectedId} onSelect={select} onCommit={addDrawing} onView={saveView} onEarlier={requestEarlier} />
           {!last && <div className="chart-empty"><div className="empty-icon"><LineChart size={26} /></div>
             <strong>{data.loading ? 'Memuat candle…' : 'Belum ada candle'}</strong>
-            {!data.loading && <><p>{data.error || (settings.source === 'dukascopy' && job?.state === 'paused' ? job.message : 'Unduh data historis atau impor file CSV H1.')}</p>
+            {!data.loading && <><p>{data.error || (settings.source === 'dukascopy'
+              ? historyIssue || 'Rangea sedang mengambil data historis Dukascopy BID secara otomatis.' : 'Impor file CSV H1.')}</p>
               <button className="outline" onClick={() => setDialog('data')}><Database size={15} /> Kelola data</button></>}
           </div>}
         </div>
@@ -348,6 +350,7 @@ export function App() {
             <span><span className={network.online ? settings.source === 'demo' ? 'status-violet' : 'status-green' : 'status-amber'} />
               {!network.online ? 'Backend terputus' : settings.source === 'demo' ? 'Demo · sintetis' : 'Historical'}</span>
             {data.page.last !== null && settings.source !== 'demo' && <span className="last-update">Data terakhir {displayTime(data.page.last, settings.zone)}</span>}
+            {settings.source === 'dukascopy' && historyIssue && <span className="chart-warn" title={historyIssue}>Data terbaru belum tersedia</span>}
             {settings.normalize && !['1h', '4h'].includes(frame) && <span className="chart-note">Open sesi diolah</span>}
             {data.page.gaps.length > 0 && <button className="warn-link" onClick={() => setDialog('data')}>{data.page.gaps.length} rentang gap</button>}
             {settings.source === 'dukascopy' && job && job.state !== 'done' && <button className="warn-link" onClick={() => setDialog('data')}>{job.state === 'paused' ? 'Unduhan terjeda' : 'Mengunduh arsip…'}</button>}

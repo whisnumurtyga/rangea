@@ -9,15 +9,17 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from functools import lru_cache
+from threading import Lock
 from time import sleep, time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from .candles import DAY, HOUR, Hour, expected_hours, gaps, next_month, utc
-from .storage import db, hour_rows, save_hours
+from .candles import DAY, HOUR, Hour, expected_hours, gaps, month_start, next_month, utc
+from .storage import coverage, db, hour_rows, save_hours
 
 BASE = "https://datafeed.dukascopy.com/datafeed/XAUUSD"
 RECORD = struct.Struct(">5If")
+_archive_lock = Lock()
 
 
 def archive_url(month):
@@ -110,52 +112,79 @@ def set_job(cx, state, cursor, message):
     )
 
 
+def cache_archive(month):
+    now = int(time())
+    end = next_month(month)
+    closed_end = min(end, now // HOUR * HOUR)
+    with db() as cx:
+        cached = hour_rows(cx, "dukascopy", month, end)
+        if not gaps(cached, month, closed_end):
+            return "Bulan ini sudah tersedia di cache."
+        archive = cx.execute("SELECT * FROM archives WHERE month=?", (month,)).fetchone()
+        if archive and archive["next_attempt"] > now:
+            if archive["state"] == "failed":
+                raise ArchiveError(archive["message"], archive["next_attempt"] - now)
+            return archive["message"]
+
+    try:
+        rows = fetch_archive(month)
+    except ArchiveError as err:
+        checked = int(time())
+        with db() as cx:
+            cx.execute("INSERT OR REPLACE INTO archives VALUES (?,?,?,?,?,0)",
+                       (month, "failed", checked, checked + err.delay, str(err)))
+        raise
+
+    with db() as cx:
+        save_hours(cx, "dukascopy", rows)
+        remaining = gaps(hour_rows(cx, "dukascopy", month, end), month, closed_end)
+        message = f"{utc(month):%Y-%m}: {len(rows)} candle tersimpan."
+        if remaining:
+            message += f" {len(remaining)} rentang belum lengkap."
+        checked = int(time())
+        cx.execute("INSERT OR REPLACE INTO archives VALUES (?,?,?,?,?,?)",
+                   (month, "cached", checked, checked + (DAY if end <= now else 900), message, len(rows)))
+    return message
+
+
+def refresh_recent_history():
+    closed_end = int(time()) // HOUR * HOUR
+    latest = max(expected_hours(closed_end - 4 * DAY, closed_end))
+    current = month_start(utc(latest))
+    first = month_start(utc(latest - 20 * DAY))
+    if not _archive_lock.acquire(blocking=False):
+        return
+    try:
+        with db() as cx:
+            job = cx.execute("SELECT 1 FROM downloads WHERE id=1 AND state='running'").fetchone()
+            if job:
+                return
+            _, cached = coverage(cx, "dukascopy")
+        if first < current and (cached is None or cached < first):
+            cache_archive(first)
+        cache_archive(current)
+    except ArchiveError:
+        # The archive entry records the upstream error and the next allowed attempt.
+        pass
+    finally:
+        _archive_lock.release()
+
+
 def download(end, cursor):
     try:
-        while cursor < end:
-            month_end = next_month(cursor)
-            now = int(time())
-            closed_end = min(month_end, now // HOUR * HOUR)
-            with db() as cx:
-                archive = cx.execute("SELECT * FROM archives WHERE month=?", (cursor,)).fetchone()
-                cached = hour_rows(cx, "dukascopy", cursor, month_end)
-                needed = gaps(cached, cursor, closed_end)
-                if not needed:
-                    cursor = month_end
-                    set_job(cx, "running", cursor, "Bulan ini sudah tersedia di cache.")
-                    continue
-                if archive and archive["next_attempt"] > now:
-                    if archive["state"] == "failed":
-                        set_job(cx, "paused", cursor, archive["message"])
-                        return
-                    cursor = month_end
-                    set_job(cx, "running", cursor, archive["message"])
-                    continue
-                set_job(cx, "running", cursor, f"Mengunduh {utc(cursor):%Y-%m}…")
-            try:
-                rows = fetch_archive(cursor)
-            except ArchiveError as err:
+        with _archive_lock:
+            while cursor < end:
                 with db() as cx:
-                    cx.execute(
-                        "INSERT OR REPLACE INTO archives VALUES (?,?,?,?,?,0)",
-                        (cursor, "failed", now, int(time()) + err.delay, str(err)),
-                    )
-                    set_job(cx, "paused", cursor, str(err))
-                return
-            with db() as cx:
-                save_hours(cx, "dukascopy", rows)
-                remaining = gaps(hour_rows(cx, "dukascopy", cursor, month_end), cursor, closed_end)
-                message = f"{utc(cursor):%Y-%m}: {len(rows)} candle tersimpan."
-                if remaining:
-                    message += f" {len(remaining)} rentang belum lengkap."
-                cx.execute(
-                    "INSERT OR REPLACE INTO archives VALUES (?,?,?,?,?,?)",
-                    (cursor, "cached", now, now + (DAY if month_end <= now else 900), message, len(rows)),
-                )
-                cursor = month_end
-                set_job(cx, "running", cursor, message)
+                    set_job(cx, "running", cursor, f"Mengunduh {utc(cursor):%Y-%m}…")
+                message = cache_archive(cursor)
+                cursor = next_month(cursor)
+                with db() as cx:
+                    set_job(cx, "running", cursor, message)
         with db() as cx:
             set_job(cx, "done", cursor, "Unduhan selesai. Periksa cakupan dan gap pada chart.")
+    except ArchiveError as err:
+        with db() as cx:
+            set_job(cx, "paused", cursor, str(err))
     except Exception:
         with db() as cx:
             set_job(cx, "paused", cursor, "Unduhan terjeda karena kesalahan lokal. Progres tersimpan.")

@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from backend.alerts import evaluate
 from backend.candles import HOUR, Hour, aggregate, expected_hours, gaps, session_bounds, trading_date, utc
 from backend.models import Drawing, Mapping, Point, Workspace
-from backend.provider import RECORD, ArchiveError, archive_url, decode_archive, download, fetch_archive, parse_csv
+from backend.provider import RECORD, ArchiveError, archive_url, decode_archive, download, fetch_archive, parse_csv, refresh_recent_history
 from backend.storage import db, hour_rows, initialize, normalized_opens, save_hours, save_workspace
 
 
@@ -161,6 +161,22 @@ class StorageTests(unittest.TestCase):
         with patch("backend.provider.fetch_archive") as fetch:
             download(limit, first)
         fetch.assert_not_called()
+
+    def test_automatic_history_keeps_verified_data_and_honors_retry(self):
+        now = stamp("2026-12-06T10:00")
+        previous = stamp("2026-11-01T00:00")
+        current = stamp("2026-12-01T00:00")
+        row = bar(current - HOUR)
+        with patch("backend.provider.time", return_value=now), patch(
+            "backend.provider.fetch_archive", side_effect=[[row], ArchiveError("HTTP 404", 86400)]
+        ) as fetch:
+            refresh_recent_history()
+            refresh_recent_history()
+        self.assertEqual([call.args[0] for call in fetch.call_args_list], [previous, current])
+        with db() as cx:
+            self.assertEqual(hour_rows(cx, "dukascopy", previous, current), [row])
+            self.assertIsNone(cx.execute("SELECT * FROM downloads").fetchone())
+            self.assertEqual(cx.execute("SELECT next_attempt FROM archives WHERE month=?", (current,)).fetchone()[0], now + 86400)
 
     def test_saved_open_is_updated_when_previous_session_arrives(self):
         monday = date(2025, 9, 8)

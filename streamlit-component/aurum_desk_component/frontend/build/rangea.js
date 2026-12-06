@@ -17409,7 +17409,7 @@ function eo(e) {
 		symbol: "XAUUSD",
 		frame: "1h",
 		settings: {
-			source: "demo",
+			source: "dukascopy",
 			normalize: !0,
 			zone: "Asia/Jakarta",
 			grid: !0
@@ -18745,24 +18745,24 @@ function Co(e, t) {
 	};
 }
 function wo(e) {
-	let [t, n] = (0, f.useState)(), [r, i] = (0, f.useState)(!0), a = (0, f.useRef)(void 0), o = (0, f.useRef)(e);
-	o.current = e;
-	async function s() {
+	let [t, n] = (0, f.useState)(), [r, i] = (0, f.useState)(!0), a = (0, f.useRef)(void 0), o = (0, f.useRef)(void 0), s = (0, f.useRef)(e);
+	s.current = e;
+	async function c() {
 		try {
-			let e = await Qa("/status"), t = e.download, r = t ? `${t.start}/${t.end}/${t.state}/${t.cursor}` : void 0;
-			r !== a.current && t && t.state !== "running" && o.current(), a.current = r, n(e), i(!0);
+			let e = await Qa("/status"), t = e.download, r = t ? `${t.start}/${t.end}/${t.state}/${t.cursor}` : void 0, c = e.history, l = c ? `${c.last}/${c.revision}` : void 0;
+			(r !== a.current && t && t.state !== "running" || o.current !== void 0 && l !== o.current) && s.current(), a.current = r, o.current = l, n(e), i(!0);
 		} catch {
 			i(!1);
 		}
 	}
 	return (0, f.useEffect)(() => {
-		s();
-		let e = setInterval(s, 3500);
+		c();
+		let e = setInterval(c, 3500);
 		return () => clearInterval(e);
 	}, []), {
 		status: t,
 		online: r,
-		poll: s
+		poll: c
 	};
 }
 function To() {
@@ -19096,11 +19096,11 @@ function Do() {
 			})
 		]
 	});
-	let { settings: M, frame: He } = t, N = D.page.bars.at(-1), Ue = D.page.bars.at(-2), P = N && Ue ? N.close - Ue.close : void 0, F = P === void 0 || P >= 0, I = be.status?.download, We = !u && !O?.hidden ? O?.drawings ?? [] : [], Ge = e.error ? "Gagal menyimpan" : e.saving ? "Menyimpan…" : "Tersimpan", Ke = {
+	let { settings: M, frame: He } = t, N = D.page.bars.at(-1), Ue = D.page.bars.at(-2), P = N && Ue ? N.close - Ue.close : void 0, F = P === void 0 || P >= 0, I = be.status?.download, We = be.status?.history?.issue, Ge = !u && !O?.hidden ? O?.drawings ?? [] : [], Ke = e.error ? "Gagal menyimpan" : e.saving ? "Menyimpan…" : "Tersimpan", qe = {
 		"Asia/Jakarta": "WIB",
 		"America/New_York": "New York",
 		UTC: "UTC"
-	}[M.zone], qe = [
+	}[M.zone], Je = [
 		{
 			id: "mapping",
 			name: "Mapping",
@@ -19116,8 +19116,8 @@ function Do() {
 			name: "Alert",
 			icon: v
 		}
-	], Je;
-	return p === "data" && (Je = /* @__PURE__ */ (0, V.jsxs)(lo, {
+	], Ye;
+	return p === "data" && (Ye = /* @__PURE__ */ (0, V.jsxs)(lo, {
 		title: "Sumber dan cakupan data",
 		onClose: () => m(void 0),
 		children: [/* @__PURE__ */ (0, V.jsx)(bo, {
@@ -19140,7 +19140,7 @@ function Do() {
 			role: "alert",
 			children: E
 		})]
-	})), p === "settings" && (Je = /* @__PURE__ */ (0, V.jsx)(lo, {
+	})), p === "settings" && (Ye = /* @__PURE__ */ (0, V.jsx)(lo, {
 		title: "Pengaturan chart",
 		onClose: () => m(void 0),
 		children: /* @__PURE__ */ (0, V.jsxs)("div", {
@@ -19173,7 +19173,7 @@ function Do() {
 				})
 			]
 		})
-	})), p === "templates" && (Je = /* @__PURE__ */ (0, V.jsx)(lo, {
+	})), p === "templates" && (Ye = /* @__PURE__ */ (0, V.jsx)(lo, {
 		title: "Template gaya",
 		onClose: () => m(void 0),
 		children: /* @__PURE__ */ (0, V.jsx)(xo, {
@@ -19186,7 +19186,7 @@ function Do() {
 				}) : fe(e), T("Template gaya diterapkan."), m(void 0);
 			}
 		})
-	})), p === "newStyle" && (Je = /* @__PURE__ */ (0, V.jsxs)(lo, {
+	})), p === "newStyle" && (Ye = /* @__PURE__ */ (0, V.jsxs)(lo, {
 		title: "Gaya drawing baru",
 		onClose: () => m(void 0),
 		children: [/* @__PURE__ */ (0, V.jsx)(po, {
@@ -19197,7 +19197,7 @@ function Do() {
 			onClick: () => m("templates"),
 			children: "Template gaya"
 		})]
-	})), g && (Je = /* @__PURE__ */ (0, V.jsxs)(lo, {
+	})), g && (Ye = /* @__PURE__ */ (0, V.jsxs)(lo, {
 		title: g.title,
 		onClose: () => _(void 0),
 		children: [/* @__PURE__ */ (0, V.jsx)(uo, {
@@ -19211,7 +19211,7 @@ function Do() {
 			role: "alert",
 			children: E
 		})]
-	})), y && (Je = /* @__PURE__ */ (0, V.jsxs)(lo, {
+	})), y && (Ye = /* @__PURE__ */ (0, V.jsxs)(lo, {
 		title: y.title,
 		onClose: () => x(void 0),
 		children: [
@@ -19273,7 +19273,7 @@ function Do() {
 								className: "save-status",
 								disabled: !e.error,
 								onClick: e.retry,
-								children: [e.error ? /* @__PURE__ */ (0, V.jsx)(ne, { size: 14 }) : /* @__PURE__ */ (0, V.jsx)(ee, { size: 15 }), Ge]
+								children: [e.error ? /* @__PURE__ */ (0, V.jsx)(ne, { size: 14 }) : /* @__PURE__ */ (0, V.jsx)(ee, { size: 15 }), Ke]
 							}),
 							/* @__PURE__ */ (0, V.jsxs)("button", {
 								className: "outline header-data",
@@ -19452,7 +19452,7 @@ function Do() {
 									savedView: t.view[`${M.source}:${He}`],
 									tool: n,
 									style: de,
-									drawings: We,
+									drawings: Ge,
 									selected: c,
 									onSelect: l,
 									onCommit: Ae,
@@ -19466,7 +19466,7 @@ function Do() {
 											children: /* @__PURE__ */ (0, V.jsx)(b, { size: 26 })
 										}),
 										/* @__PURE__ */ (0, V.jsx)("strong", { children: D.loading ? "Memuat candle…" : "Belum ada candle" }),
-										!D.loading && /* @__PURE__ */ (0, V.jsxs)(V.Fragment, { children: [/* @__PURE__ */ (0, V.jsx)("p", { children: D.error || (M.source === "dukascopy" && I?.state === "paused" ? I.message : "Unduh data historis atau impor file CSV H1.") }), /* @__PURE__ */ (0, V.jsxs)("button", {
+										!D.loading && /* @__PURE__ */ (0, V.jsxs)(V.Fragment, { children: [/* @__PURE__ */ (0, V.jsx)("p", { children: D.error || (M.source === "dukascopy" ? We || "Rangea sedang mengambil data historis Dukascopy BID secara otomatis." : "Impor file CSV H1.") }), /* @__PURE__ */ (0, V.jsxs)("button", {
 											className: "outline",
 											onClick: () => m("data"),
 											children: [/* @__PURE__ */ (0, V.jsx)(re, { size: 15 }), " Kelola data"]
@@ -19483,6 +19483,11 @@ function Do() {
 										D.page.last !== null && M.source !== "demo" && /* @__PURE__ */ (0, V.jsxs)("span", {
 											className: "last-update",
 											children: ["Data terakhir ", no(D.page.last, M.zone)]
+										}),
+										M.source === "dukascopy" && We && /* @__PURE__ */ (0, V.jsx)("span", {
+											className: "chart-warn",
+											title: We,
+											children: "Data terbaru belum tersedia"
 										}),
 										M.normalize && !["1h", "4h"].includes(He) && /* @__PURE__ */ (0, V.jsx)("span", {
 											className: "chart-note",
@@ -19503,7 +19508,7 @@ function Do() {
 									className: "timezone-button",
 									title: "Zona waktu chart",
 									onClick: () => m("settings"),
-									children: [Ke, /* @__PURE__ */ (0, V.jsx)(S, { size: 12 })]
+									children: [qe, /* @__PURE__ */ (0, V.jsx)(S, { size: 12 })]
 								})]
 							})
 						]
@@ -19515,7 +19520,7 @@ function Do() {
 								className: "panel-tabs",
 								role: "tablist",
 								"aria-label": "Panel kanan",
-								children: qe.map(({ id: e, name: t, icon: n }) => /* @__PURE__ */ (0, V.jsxs)("button", {
+								children: Je.map(({ id: e, name: t, icon: n }) => /* @__PURE__ */ (0, V.jsxs)("button", {
 									role: "tab",
 									"aria-selected": e === i,
 									className: e === i ? "active" : "",
@@ -19621,7 +19626,7 @@ function Do() {
 					})
 				]
 			}),
-			(w || E && !Je || D.error && N) && /* @__PURE__ */ (0, V.jsxs)("div", {
+			(w || E && !Ye || D.error && N) && /* @__PURE__ */ (0, V.jsxs)("div", {
 				className: `toast ${E || D.error ? "error-toast" : ""}`,
 				role: "status",
 				children: [
@@ -19637,7 +19642,7 @@ function Do() {
 					})
 				]
 			}),
-			Je
+			Ye
 		]
 	});
 }

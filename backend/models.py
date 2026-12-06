@@ -48,7 +48,7 @@ class Mapping(BaseModel):
 
 
 class ChartSettings(BaseModel):
-    source: Source = "demo"
+    source: Source = "dukascopy"
     normalize: bool = True
     zone: Literal["Asia/Jakarta", "America/New_York", "UTC"] = "Asia/Jakarta"
     grid: bool = True

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import os
 import secrets
 from bisect import bisect_left
@@ -13,17 +14,27 @@ from fastapi import APIRouter, BackgroundTasks, FastAPI, Header, HTTPException, 
 from .alerts import deliver_telegram, evaluate, feed_status, max_age
 from .candles import DAY, HOUR, aggregate, bucket, expected_hours, gaps, month_start, next_month, trading_date, utc
 from .models import AlertState, Frame, NewAlert, Source, Template, Tick, Workspace, new_id
-from .provider import demo_hours, download, parse_csv
+from .provider import demo_hours, download, parse_csv, refresh_recent_history
 from .storage import ROOT, coverage, db, hour_rows, initialize, normalized_opens, save_hours, save_workspace
 
 load_dotenv(ROOT / ".env")
 WINDOWS = {"1h": 12, "4h": 50, "1d": 275, "1w": 1100, "1mo": 3650}
+logger = logging.getLogger(__name__)
 
 
 async def notification_worker():
     while True:
         await asyncio.to_thread(deliver_telegram)
         await asyncio.sleep(5)
+
+
+async def history_worker():
+    while True:
+        try:
+            await asyncio.to_thread(refresh_recent_history)
+        except Exception:
+            logger.exception("Automatic Dukascopy refresh failed")
+        await asyncio.sleep(900)
 
 
 @asynccontextmanager
@@ -36,11 +47,14 @@ async def lifespan(_app):
             workspace = Workspace(name="Analisis utama")
             workspace.activeMapping = workspace.mappings[0].id
             save_workspace(cx, workspace.model_dump())
-    worker = asyncio.create_task(notification_worker())
-    yield
-    worker.cancel()
-    with suppress(asyncio.CancelledError):
-        await worker
+    workers = [asyncio.create_task(notification_worker()), asyncio.create_task(history_worker())]
+    try:
+        yield
+    finally:
+        for worker in workers:
+            worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await asyncio.gather(*workers)
 
 
 router = APIRouter()
@@ -90,7 +104,12 @@ def status():
         result = dict(job) if job else None
         if result:
             result["retry_at"] = archive["next_attempt"] if archive else None
-        return {"download": result, "live": feed_status(cx)}
+        latest = cx.execute("SELECT state,message FROM archives ORDER BY month DESC LIMIT 1").fetchone()
+        revision = cx.execute("SELECT max(checked) FROM archives").fetchone()[0]
+        return {"download": result, "live": feed_status(cx), "history": {
+            "last": coverage(cx, "dukascopy")[1], "revision": revision,
+            "issue": latest["message"] if latest and latest["state"] == "failed" else None,
+        }}
 
 
 @router.post("/download")

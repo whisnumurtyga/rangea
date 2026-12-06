@@ -54,6 +54,7 @@ export function useServerStatus(refreshData: () => void) {
   const [status, setStatus] = useState<Status>();
   const [online, setOnline] = useState(true);
   const lastJob = useRef<string | undefined>(undefined);
+  const lastHistory = useRef<string | undefined>(undefined);
   const callback = useRef(refreshData);
   callback.current = refreshData;
   async function poll() {
@@ -61,8 +62,12 @@ export function useServerStatus(refreshData: () => void) {
       const result = await api<Status>('/status');
       const job = result.download;
       const nextJob = job ? `${job.start}/${job.end}/${job.state}/${job.cursor}` : undefined;
-      if (nextJob !== lastJob.current && job && job.state !== 'running') callback.current();
+      const history = result.history;
+      const nextHistory = history ? `${history.last}/${history.revision}` : undefined;
+      if ((nextJob !== lastJob.current && job && job.state !== 'running') ||
+          (lastHistory.current !== undefined && nextHistory !== lastHistory.current)) callback.current();
       lastJob.current = nextJob;
+      lastHistory.current = nextHistory;
       setStatus(result);
       setOnline(true);
     } catch { setOnline(false); }

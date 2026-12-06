@@ -1,6 +1,6 @@
 # Rangea
 
-Aplikasi chart Streamlit untuk XAUUSD. Demo terbuka saat pertama kali dijalankan dan ditandai sebagai data sintetis. Data yang diunduh, impor CSV, workspace, mapping, template gaya, dan alert disimpan di SQLite.
+Aplikasi chart Streamlit untuk XAUUSD. Workspace baru langsung memakai Dukascopy BID H1. Server mengambil arsip terbaru saat mulai dan mengecek pembaruan setiap 15 menit. Chart memakai data historis yang tersimpan sambil menunggu pembaruan. Demo tersedia sebagai pilihan dan ditandai sebagai data sintetis. Data yang diunduh, impor CSV, workspace, mapping, template gaya, dan alert disimpan di SQLite.
 
 ## Jalankan Streamlit secara lokal
 
